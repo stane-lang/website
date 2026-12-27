@@ -2,6 +2,11 @@
 
 Stane is a programming language for humans to control AI agents. This repository contains the public website, five guides and an interactive playground. The compiler and runtime are in the [Stane language repository](https://github.com/odenness/stane), which is still in private preview.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/homepage-dark.jpg">
+  <img alt="Stane homepage showing the playground and docs links, the installation command and a glowing standing stone above a Highland loch." src="docs/images/homepage-light.jpg" width="100%">
+</picture>
+
 Try the one-penny test. Open the playground, choose **Invoices** and select **Extra penny**. The agent proposes £184.51 against a ledger entry of £184.50. The guard rejects it even with approval. Change the proposal to 18450 pence to see the decision change.
 
 ## Run locally
