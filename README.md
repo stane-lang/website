@@ -4,7 +4,7 @@ Stane is a programming language for humans to control AI agents. This repository
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/homepage-dark.jpg">
-  <img alt="Stane homepage showing the playground and docs links, the installation command and a glowing standing stone above a Highland loch." src="docs/images/homepage-light.jpg" width="100%">
+  <img alt="Stane homepage with a glowing stone above the headline ‘Write the rules. Guard every tool call.’, a copyable command and links to the playground and docs." src="docs/images/homepage-light.jpg" width="100%">
 </picture>
 
 Try the one-penny test. Open the playground, choose **Invoices** and select **Extra penny**. The agent proposes £184.51 against a ledger entry of £184.50. The guard rejects it even with approval. Change the proposal to 18450 pence to see the decision change.
@@ -33,9 +33,11 @@ node --test test/controls.test.cjs
 
 | Path | Purpose |
 | --- | --- |
-| `public/index.html` and `public/style.css` | Homepage, themes, responsive layout and motion preferences |
+| `public/index.html` and `public/home.css` | Homepage, navigation and animated Stane mark |
+| `public/landscape.js` | Highland contours and logo replay |
+| `public/style.css` | Shared styles, playground and documentation |
 | `public/site.js` | Navigation, theme transitions, copy controls and the guide reader |
-| `public/handbook.js` and `public/examples.js` | Guides and code excerpts |
+| `public/handbook.js` | Guides and code excerpts |
 | `public/controls.js` | Synthetic scenarios, expected outcomes and guard logic |
 | `public/guard.js` | Invoice writer simulation, animation and playground interactions |
 | `public/assets/` | Artwork, diagrams, icons, fonts and their notices |
@@ -58,7 +60,7 @@ cargo run --quiet --locked --offline -- test examples/controls
 | Equipment | 3 | EquipmentRegister | Reserve | 90s |
 | Rollout | 3 | ReleaseRegister | StageCanary | 30s |
 
-Recheck the fixtures and guard logic in controls.js when updating the examples or finance library. The website models the decision rules in JavaScript. It does not load the compiler or submit a write. Refresh the corresponding source excerpts in examples.js and handbook.js when the language changes.
+Recheck the fixtures and guard logic in `controls.js` when updating the examples or finance library. The website models the decision rules in JavaScript. It does not load the compiler or submit a write. Refresh the corresponding source excerpts in `handbook.js` when the language changes.
 
 ## Invoice writer demonstration
 

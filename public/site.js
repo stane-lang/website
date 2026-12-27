@@ -8,7 +8,6 @@ $$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const label = (el,str)=>{el.title=str;el.setAttribute('aria-label',str)};
 function theme(){
   const dark=root.dataset.theme==='dark',button=$('.theme');
-  root.classList.toggle('day',!dark);
   label(button,dark?'Use light theme':'Use dark theme');
   $('meta[name="theme-color"]').content=dark?'#070c14':'#ffffff';
 }
@@ -23,10 +22,10 @@ $('.theme').onclick=()=>{
   if(sceneTransition)return;
   if(paused || reduced.matches || !document.startViewTransition)return changeTheme();
   // Reveal the other scene from the stone while it's in view, or from the switch lower down.
-  const art=$('.hero-canvas').getBoundingClientRect();
+  const art=$('.monolith').getBoundingClientRect();
   const button=$('.theme').getBoundingClientRect();
-  let x=art.left+art.width*(innerWidth>730 ? .744 : .54),y=art.top+art.height*.51;
-  if(y<=button.bottom || y>innerHeight){
+  let x=art.left+art.width*.5,y=art.top+art.height*.51;
+  if(!art.width || y<=button.bottom || y>innerHeight){
     x=button.left+button.width/2;y=button.top+button.height/2;
   }
   root.style.setProperty('--iris-origin',x+'px '+y+'px');
@@ -45,41 +44,27 @@ const motion=$('.motion');
 function motionUI(){
   root.classList.toggle('paused',paused);
   motion.innerHTML=icon(paused?'Play':'Pause');
-  label(motion,paused?'Animate illustration':'Pause illustration');
-  $$('.conduit b').forEach(el=>el.style.animationPlayState=paused?'paused':'running');
+  label(motion,paused?'Resume animations':'Pause animations');
+  $('.monolith').disabled=paused||reduced.matches;
   window.dispatchEvent(new Event('stane-motion'));
 }
 motion.onclick=()=>{paused=!paused;motionUI()};
 reduced.addEventListener('change',()=>{paused=reduced.matches;motionUI()});
 motionUI();
 
-// Navigation, private-source disclosure and the docs reader.
-const mobile=$('.mobile'), trigger=$('.docs-trigger'), menu=$('#docslinks'),repo=$('#repo');
-function docsToggle(on){trigger.setAttribute('aria-expanded',String(on));menu.hidden=!on}
-function mobileToggle(on){
-  mobile.setAttribute('aria-expanded',String(on));$('#nav').classList.toggle('show',on);
-  label(mobile,on?'Close menu':'Open menu');mobile.innerHTML=icon(on?'X':'Menu');
-  if(!on)docsToggle(false);
-}
-mobile.onclick=()=>mobileToggle(!$('#nav').classList.contains('show'));
-trigger.onclick=()=>docsToggle(menu.hidden);
-document.addEventListener('click',e=>{
-  if(!e.target.closest('.docsmenu'))docsToggle(false);
-  if(!e.composedPath().includes($('#header'))||e.target.closest('a'))mobileToggle(false);
+// The language is in private preview, while the website repository is public.
+const repo=$('#repo');
+$$('[data-repo]').forEach(el=>el.onclick=()=>repo.showModal());
+$('[data-close]').onclick=()=>repo.close();
+repo.addEventListener('click',e=>{
+  if(e.target!==repo)return;
+  const b=repo.getBoundingClientRect();
+  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)repo.close();
 });
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!repo.open){
-    if(!menu.hidden){docsToggle(false);trigger.focus()}
-    else if($('#nav').classList.contains('show')){mobileToggle(false);mobile.focus()}
-  }
-});
-$$('[data-repo]').forEach(el=>{el.setAttribute('aria-label','GitHub repository access');el.onclick=()=>{mobileToggle(false);repo.showModal()}});
-$$('[data-close]').forEach(el=>el.onclick=()=>repo.close());
-repo.addEventListener('click',e=>{if(e.target===repo){const b=repo.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)repo.close()}});
 
-function highlight(source,numbered=false){
+function highlight(source){
   const pattern=/\/\/.*|"(?:\\.|[^"\\])*"|\b(?:scenario|request|expect|approved|true|false|constraint|minimum|maximum|must|equal|satisfies|module|pub|import|use|guard|facts|require|not|is|and|from|borrow|as|release|perform|on|once|expires|audit|acquire|hold|reason|using|permit|enum|tool|requires|policy|revision|stane|on|write|fn|if|else|let|test|workflow|return|type|assert|match|new|allow|agent|budget|perform|ask|key|approval|resource|read)\b|\b\d+\b|\b[A-Z]\w*\b|\b[a-z]\w*(?=\()/g;
-  const decorate=(line,i)=>{
+  const decorate=line=>{
     let pos=0,result='';
     for(const m of line.matchAll(pattern)){
       const token=m[0];
@@ -88,19 +73,10 @@ function highlight(source,numbered=false){
       pos=m.index+token.length;
     }
     result+=esc(line.slice(pos));
-    return numbered?'<span class="ln" data-l="'+(i+1)+'">'+result+'</span>':result;
+    return result;
   };
-  return source.split('\n').map(decorate).join(numbered?'':'\n');
+  return source.split('\n').map(decorate).join('\n');
 }
-const examples=window.STANE_EXAMPLES;
-function chooseSource(which){
-  $$('[data-source]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.source===which));
-  $('#snippet').innerHTML=highlight(examples[which],true);
-  $('#snippet').dataset.source=which;
-  $('.numbered').scrollTo(0,0);
-}
-$$('[data-source]').forEach(b=>b.onclick=()=>chooseSource(b.dataset.source));
-chooseSource('function');
 function editor(title,source,id,stane){
   return '<div class="editor"><div class="edit-head"><span>'+esc(title)+'</span><button class="iconbtn" data-copy="'+id+'" aria-label="Copy code" title="Copy code">'+icon('Copy')+'</button></div><pre tabindex="0"><code id="'+id+'">'+(stane?highlight(source):esc(source))+'</code></pre></div>';
 }
@@ -109,7 +85,7 @@ function notify(message){const n=$('#notice');n.textContent=message;n.classList.
 document.addEventListener('click',async e=>{
   const copy=e.target.closest('[data-copy]');if(!copy)return;
   const el=document.getElementById(copy.dataset.copy);
-  const code=el.id==='snippet'?examples[el.dataset.source]:el.textContent;
+  const code=el.textContent;
   try{
     try{await navigator.clipboard.writeText(code)}
     catch{
@@ -124,14 +100,6 @@ document.addEventListener('click',async e=>{
     const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);notify('Code selected. Use your copy shortcut.');
   }
 });
-function flow(n){
-  const [title,copy,note,path,sample,next,link,exercise]=examples.work[n];
-  $$('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.flow===String(n)));
-  $('#flowcopy').innerHTML='<div><h3>'+esc(title)+'</h3><p>'+esc(copy)+'</p><p>'+esc(note)+'</p><a class="textlink" href="'+link+'" data-exercise="'+exercise+'">'+icon('Play')+esc(next)+'</a></div>'+editor(path,sample,'workflow',true);
-  if(!paused)$('#flowcopy').animate([{opacity:.42,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
-}
-$$('[data-flow]').forEach(b=>b.onclick=()=>flow(Number(b.dataset.flow)));
-flow(0);
 const diagram=$('#diagram');
 const zoom=$('#diagram .diagram-view button');
 function figure(d){
@@ -150,9 +118,15 @@ $('#diagram .iconbtn').onclick=()=>diagram.close();
 diagram.addEventListener('click',e=>{if(e.target===diagram)diagram.close()});
 const guides=window.STANE_GUIDES;
 const homeTitle=document.title;
+const guideAliases=new Map([['why','language'],['workflows','workflows'],['integrations','integrations']]);
 function route(){
   if(diagram.open)diagram.close();
-  const id=location.hash.slice(1),manual=id.startsWith('docs/');
+  let id=location.hash.slice(1);
+  if(guideAliases.has(id)){
+    id='docs/'+guideAliases.get(id);
+    history.replaceState(null,'','#'+id);
+  }
+  const manual=id.startsWith('docs/');
   const cameFromDocs=!$('#manual').hidden;
   $('#manual').hidden=!manual;$('#home').hidden=manual;
   document.title=homeTitle;
@@ -172,14 +146,15 @@ function route(){
   }else if(cameFromDocs){
     (document.getElementById(id)||$('#main')).scrollIntoView({behavior:'instant'});
   }
-  $$('#nav>a').forEach(a=>a.classList.toggle('current',a.hash===location.hash));
+  syncHeader();
 }
-// Active header links follow the section in view even when a reader scrolls freely.
-const sections=$$('#nav>a').map(a=>[a,$(a.hash)]);
-function followSection(){
-  const active=sections.findLast(([,section])=>section.getBoundingClientRect().top<innerHeight*.32);
-  sections.forEach(([a])=>a.classList.toggle('current',!$('#home').hidden&&a===active?.[0]));
+const header=$('#header'),playgroundLink=$('#nav a[href="#playground"]'),docsLink=$('#nav a[href="#docs/quickstart"]');
+function syncHeader(){
+  const docs=!$('#manual').hidden;
+  header.classList.toggle('scrolled',scrollY>10||docs);
+  docsLink.classList.toggle('current',docs);
+  playgroundLink.classList.toggle('current',!docs&&$('#playground').getBoundingClientRect().top<innerHeight*.35);
 }
-addEventListener('scroll',followSection,{passive:true});
+addEventListener('scroll',syncHeader,{passive:true});
 addEventListener('hashchange',route);
 route();

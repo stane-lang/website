@@ -1,99 +1,118 @@
 <!doctype html>
-<html lang="en-GB" data-theme="light">
+<html lang="en-GB" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<meta name="description" content="Stane is an experimental programming language for humans to control AI agents. Test a proposed tool call against trusted facts before an agent acts. Try 14 scenarios across four applications.">
+<meta name="theme-color" content="#070c14">
+<meta name="description" content="Stane is a programming language for humans to control AI agents. Write guards that check tool calls against trusted facts before they run.">
 <title>Stane — A programming language for humans to control AI agents</title>
 <link rel="icon" href="assets/stane.svg" type="image/svg+xml">
 <link rel="preload" href="assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/daylight.webp" as="image">
-<script>try{if(localStorage.staneTheme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script>try{if(localStorage.staneTheme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <link rel="stylesheet" href="style.css">
-<script defer src="handbook.js"></script><script defer src="examples.js"></script><script defer src="site.js"></script><script defer src="controls.js"></script><script defer src="guard.js"></script>
+<link rel="stylesheet" href="home.css">
+<script defer src="handbook.js"></script><script defer src="site.js"></script>
+<script defer src="landscape.js"></script><script defer src="controls.js"></script><script defer src="guard.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <svg class="symbols" aria-hidden="true"><symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.795 23.385c.6.113.82-.26.82-.58v-2.24c-3.338.727-4.042-1.414-4.042-1.414-.546-1.388-1.333-1.757-1.333-1.757-1.089-.745.083-.73.083-.73 1.205.086 1.84 1.238 1.84 1.238 1.07 1.835 2.807 1.305 3.492.998.106-.777.417-1.305.762-1.605-2.665-.305-5.466-1.333-5.466-5.93 0-1.312.469-2.382 1.236-3.222-.123-.303-.535-1.523.117-3.176 0 0 1.008-.322 3.3 1.23a11.5 11.5 0 0 1 6.009 0c2.29-1.552 3.298-1.23 3.298-1.23.654 1.653.242 2.873.119 3.176.768.84 1.233 1.91 1.233 3.222 0 4.61-2.806 5.62-5.48 5.918.43.372.814 1.102.814 2.222v3.3c0 .323.216.698.825.58A12 12 0 0 0 12 .5Z"/></symbol></svg>
 <header id="header">
   <div class="wrap bar">
-    <a href="./" class="brand" aria-label="Stane homepage"><img src="assets/stane.svg" alt="" width="26" height="36">Stane</a>
+    <a href="#home" class="brand" aria-label="Stane homepage"><img src="assets/stane.svg" alt="" width="26" height="36">Stane</a>
     <nav id="nav" aria-label="Main navigation">
-      <a href="#why">Why Stane</a>
+      <a href="#docs/quickstart">Docs</a>
       <a href="#playground">Playground</a>
-      <a href="#workflows">Use cases</a>
-      <a href="#integrations">Integrations</a>
-      <div class="docsmenu">
-        <button class="docs-trigger" aria-expanded="false" aria-controls="docslinks">Docs <i data-icon="ChevronDown"></i></button>
-        <div id="docslinks" hidden>
-          <a href="#docs/quickstart"><i data-icon="Terminal"></i>Quickstart</a>
-          <a href="#docs/language"><i data-icon="Braces"></i>Language basics</a>
-          <a href="#docs/workflows"><i data-icon="Workflow"></i>Managed workflows</a>
-          <a href="#docs/integrations"><i data-icon="Server"></i>Local integrations</a>
-          <a href="#docs/shared-rules"><i data-icon="Layers"></i>Shared business rules</a>
-        </div>
-      </div>
     </nav>
     <div class="right">
-      <button class="git" data-repo><i data-icon="github"></i><span>GitHub</span></button>
-      <button class="iconbtn theme" aria-label="Use dark theme" title="Use dark theme"><i data-icon="Sun"></i><i data-icon="Moon"></i></button>
-      <button class="iconbtn mobile" aria-controls="nav" aria-label="Open menu" aria-expanded="false"><i data-icon="Menu"></i></button>
+      <a class="git" href="https://github.com/stane-lang/website" aria-label="Stane website on GitHub">
+        <i data-icon="github"></i><span>GitHub</span>
+      </a>
+      <button class="iconbtn theme" aria-label="Use light theme" title="Use light theme"><i data-icon="Sun"></i><i data-icon="Moon"></i></button>
     </div>
   </div>
 </header>
 <main id="main" tabindex="-1">
 <div id="home">
 <section class="hero" aria-labelledby="statement">
-  <div class="hero-canvas">
-    <div id="aurora">
-      <img class="day-loch" src="assets/daylight.webp" alt="A slate standing stone with a fine S of blue light reflected in a Scottish loch." width="1902" height="827">
-      <img class="night-loch" src="assets/midnight.webp" alt="An ancient standing stone split by blue light above a Highland loch." width="1902" height="827">
-      <canvas id="sky" aria-hidden="true"></canvas>
-    </div>
-    <button type="button" class="motion iconbtn" title="Pause illustration" aria-label="Pause illustration"><i data-icon="Pause"></i></button>
-  </div>
-  <div class="wrap hero-inner">
-    <div class="kicker"><span class="dot"></span>Private preview<span class="dash"></span>Open source soon</div>
-    <h1 id="statement">A programming<br>language for <em>humans</em><br>to control AI agents.</h1>
-    <p>Write a guard that checks what an agent wants to do before it calls a tool. Test the same rules across models and workflows.</p>
-    <div class="actions">
-      <a href="#playground" class="btn primary"><i data-icon="Terminal"></i>Try the playground</a>
-      <a href="#docs/quickstart" class="btn outline"><i data-icon="BookOpen"></i>Read the docs</a>
-    </div>
+  <canvas id="highlands" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <button class="monolith" type="button" aria-label="Replay the Stane logo animation" title="Replay logo animation">
+      <svg class="stone" viewBox="0 0 384 532" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="summit" x1="0" y1="0" x2=".68" y2="1">
+            <stop stop-color="#fcffff"/><stop offset=".52" stop-color="#b9dcf9"/><stop offset="1" stop-color="#5992c8"/>
+          </linearGradient>
+          <linearGradient id="slate" x2=".78" y2="1">
+            <stop stop-color="#89b9e0"/><stop offset=".48" stop-color="#375e8e"/><stop offset="1" stop-color="#111e38"/>
+          </linearGradient>
+          <linearGradient id="edge" x2=".65" y2="1">
+            <stop stop-color="#111f39"/><stop offset=".95" stop-color="#6196c8"/>
+          </linearGradient>
+          <linearGradient id="base" x2=".85" y2=".68">
+            <stop stop-color="#d4f2ff"/><stop offset=".6" stop-color="#79b0e4"/><stop offset="1" stop-color="#295384"/>
+          </linearGradient>
+          <linearGradient id="fold" x1="0" y1=".6" x2=".95" y2=".3">
+            <stop stop-color="#335984"/><stop offset="1" stop-color="#aad8f9"/>
+          </linearGradient>
+          <filter id="radiance" x="-55%" y="-55%" width="210%" height="210%"><feGaussianBlur stdDeviation="12"/></filter>
+        </defs>
+        <g class="shard cap">
+          <path fill="url(#summit)" d="M40 260 114 112 270 2 334 42 265 160Z"/>
+          <path fill="#fff" opacity=".36" d="M40 260 114 112 270 2 146 122Z"/>
+          <path fill="#e9f8ff" opacity=".52" d="M40 260 146 122 334 42 265 160Z"/>
+          <path fill="#ffffff" opacity=".7" d="M114 112 270 2 334 42 268 10Z"/>
+          <path fill="url(#edge)" d="M334 42 356 327 265 160Z"/>
+          <path fill="#deeeff" opacity=".28" d="M334 42 356 327 323 109Z"/>
+        </g>
+        <g class="shard upper">
+          <path fill="url(#slate)" d="M51 263 266 165 356 328Z"/>
+          <path fill="#0b1932" opacity=".55" d="M163 235 266 165 356 328Z"/>
+          <path fill="#8dd5ff" opacity=".21" d="M51 263 163 235 356 328Z"/>
+        </g>
+        <g class="shard middle">
+          <path fill="url(#base)" d="M39 267 345 333 22 430 45 358Z"/>
+          <path fill="#daf1ff" opacity=".39" d="M39 267 345 333 160 329Z"/>
+          <path fill="#182f54" opacity=".24" d="M22 430 160 329 345 333Z"/>
+          <path fill="url(#slate)" d="M22 433 346 336 2 525Z"/>
+          <path fill="#142e51" opacity=".4" d="M2 525 96 426 346 336Z"/>
+        </g>
+        <g class="shard foot">
+          <path fill="url(#fold)" d="M9 528 356 337 382 528Z"/>
+          <path fill="url(#base)" d="M9 528 356 337 225 528Z"/>
+          <path fill="#d4f3ff" opacity=".4" d="M9 528 356 337 150 492Z"/>
+          <path fill="url(#slate)" d="M225 528 356 337 382 528Z"/>
+          <path fill="#0a2341" opacity=".35" d="M356 337 382 528 307 528Z"/>
+        </g>
+        <g class="seam">
+          <path d="M265 162 44 263 354 332 4 528" stroke="#13adff" stroke-width="22" filter="url(#radiance)"/>
+          <path d="M265 162 44 263 354 332 4 528" stroke="#ebffff" stroke-width="6" stroke-linejoin="round"/>
+          <path class="glint" pathLength="1" d="M265 162 44 263 354 332 4 528" stroke="white" stroke-width="9"/>
+        </g>
+      </svg>
+    </button>
+    <h1 id="statement"><span>Write the rules.</span> <span>Guard every <em>tool call.</em></span></h1>
+    <p>A programming language for humans to control AI agents.</p>
     <div class="install">
-      <div class="install-line"><span aria-hidden="true">$</span><code id="install-cmd">cargo install --git https://github.com/odenness/stane <span>--locked stane</span></code><button class="iconbtn" data-copy="install-cmd" title="Copy installation command" aria-label="Copy installation command"><i data-icon="Copy"></i></button></div>
-      <div class="install-help">Rust 1.89+ <span>·</span> Repository access required <a href="#docs/quickstart">Install guide</a></div>
-    </div>
-  </div>
-</section>
-<section id="why" class="section tone top-line">
-  <div class="wrap split">
-    <div class="essay">
-      <span class="eyebrow">Why Stane</span>
-      <h2>Unpredictable agents.<br>Predictable decisions.</h2>
-      <p>An agent asks to queue an invoice for £184.51. The reviewer has approved it, but the ledger says £184.50. Both amounts fit the £5,000 limit. Should that penny get through?</p>
-      <p>The shared <code>MatchLedger</code> guard checks for duplicates, then requires an exact match. The extra penny returns <code>Reject(InvalidAmount)</code>. The same inputs give the same answer, whichever model proposed them.</p>
-      <p>A scenario lets you test that answer offline. A matching invoice with approval returns <code>Apply(QueueReview)</code>. Only the separate writer can add a review to the protected queue.</p>
-      <a class="textlink" href="#docs/shared-rules"><i data-icon="Braces"></i>Explore shared rules</a>
-    </div>
-    <div class="editor" id="sample">
-      <div class="edit-head"><div class="tabs" role="group" aria-label="Validation example">
-        <button data-source="function" aria-pressed="true"><i data-icon="FileCode2"></i>invoice.stane</button>
-        <button data-source="finance" aria-pressed="false"><i data-icon="Layers"></i>finance.stane</button>
-        <button data-source="tests" aria-pressed="false"><i data-icon="FlaskConical"></i>Scenarios</button>
+      <div class="install-line">
+        <i data-icon="Terminal"></i>
+        <code id="install-cmd">cargo install <span>--git</span> https://github.com/odenness/stane <span class="tail"><span>--locked</span> stane</span></code>
+        <button class="iconbtn" data-copy="install-cmd" title="Copy install command" aria-label="Copy install command"><i data-icon="Copy"></i></button>
       </div>
-      <button class="iconbtn" aria-label="Copy shown code" title="Copy shown code" data-copy="snippet"><i data-icon="Copy"></i></button></div>
-      <pre class="numbered" tabindex="0"><code id="snippet"></code></pre>
-      <div class="edit-foot"><span><i data-icon="CircleCheck"></i> 4 invoice scenarios</span><a data-exercise="invoice" href="#playground"><i data-icon="Play"></i>Try this rule</a></div>
+      <div class="install-help"><button data-repo>Private preview</button><span>·</span>Repository access required</div>
+    </div>
+    <div class="hero-links">
+      <a href="#playground"><i data-icon="Play"></i>Try the playground</a>
+      <a href="#docs/quickstart"><i data-icon="BookOpen"></i>Read the docs</a>
     </div>
   </div>
+  <button type="button" class="motion iconbtn" title="Pause animations" aria-label="Pause animations"><i data-icon="Pause"></i></button>
 </section>
-<section id="playground" class="section top-line">
+<section id="playground" class="section top-line" aria-labelledby="play-title">
 <div class="wrap">
   <div class="section-lead">
-    <div><div class="eyebrow">Interactive playground</div><h2>Can you fool the guard?</h2></div>
-    <p>Try to reuse an invoice approval, or choose a guard and test its decisions against the 14 examples.</p>
+    <h2 id="play-title">Playground</h2>
+    <p>Choose <strong>Extra penny</strong> to see what happens when an agent adds 1p to an approved invoice.</p>
   </div>
   <div id="bench"><div class="lab" data-state="idle" data-view="request">
     <div class="lab-header">
@@ -169,43 +188,9 @@
     </div>
   </div></div>
   <dialog id="lab-focus" aria-label="Stane playground"></dialog>
-  <div class="lab-foot"><i data-icon="CircleAlert"></i><span>Browser simulation only. Tests create no writes. Manual requests share a writer session. Presets start a fresh one.</span></div>
+  <div class="lab-foot"><i data-icon="CircleAlert"></i><span>Local simulation. Presets start a fresh session. Manual requests share the current one.</span></div>
 </div>
 </section>
-<section id="workflows" class="section night">
-  <div class="wrap">
-    <span class="eyebrow">Use cases</span>
-    <h2>One language across teams.</h2>
-    <div class="choices" role="group" aria-label="Workflow">
-      <button data-flow="0" aria-pressed="true"><i data-icon="FileCheck2"></i>Invoices</button>
-      <button data-flow="1" aria-pressed="false"><i data-icon="Building2"></i>Expenses</button>
-      <button data-flow="2" aria-pressed="false"><i data-icon="Layers"></i>Equipment</button>
-      <button data-flow="3" aria-pressed="false"><i data-icon="GitBranch"></i>Rollouts</button>
-    </div>
-    <div class="work split" id="flowcopy"></div>
-  </div>
-</section>
-<section class="section" id="integrations">
-  <div class="wrap split">
-    <div class="essay">
-      <span class="eyebrow">Integrations</span>
-      <h2>One decision across your stack.</h2>
-      <p>Invoices and expenses import the same ledger check. Each app names its own register, operation and expiry. The compiler checks which fields come from the agent and which must come from the register.</p>
-      <p>When Finance changes the limit, review the shared rule, refresh both dependency locks and rerun the scenarios. If a new model changes its message format, update its adapter.</p>
-      <a class="textlink" href="#docs/shared-rules"><i data-icon="Layers"></i>Share a rule across teams</a>
-      <a class="textlink" href="#docs/integrations"><i data-icon="Server"></i>Run the local service</a>
-    </div>
-    <div class="faq">
-      <details open><summary>Why add Stane to MCP?<i data-icon="Plus"></i></summary><p>Model Context Protocol lets clients discover tools and call them with structured arguments. A server can already implement checks. Stane gives that server and other applications a way to use the same tested business rule.</p><p>A tool can require an integer amount in pence. Stane can ask whether that amount matches the approved invoice. Keep authentication, schema checks and tool permissions on the server.</p><p>Try the local notice example. The editor approved “Open at 9”. If an agent proposes “Open at 8”, the read-only MCP tool returns Reject. Publishing still needs a separate writer.</p><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener">MCP tool specification</a></details>
-      <details><summary>What about Power Platform?<i data-icon="Plus"></i></summary><p>Power Platform data policies govern which connectors can be used together. You can also build checks directly in Power Automate. Stane is useful when a flow, a local agent and another service all need the same decision.</p><p>Stane can export a Swagger 2.0 connector definition for Copilot Studio. A deployed integration still needs a reachable authenticated host and tenant testing. Keep write credentials with an independent writer that checks current evidence.</p><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention" target="_blank" rel="noopener">Microsoft’s data policy guide</a></details>
-      <details><summary>What if a model changes its reply?<i data-icon="Plus"></i></summary><p>One model might send £184.50 as text. Its replacement might send 18450 pence as an integer. An adapter with explicit units can turn both into the same value. If the unit is missing, reject the request or ask for clarification.</p><p>Keep examples of each supported format and test them as models change. The business rule can stay the same while adapters and tool schemas evolve.</p></details>
-      <details><summary>Can an agent bypass the rule?<i data-icon="Plus"></i></summary><p>Yes, if it still holds direct write credentials. Route every protected action through a writer that owns those credentials and checks current facts, caller identity and the exact approval. Deny other paths at the destination.</p><p>A read-only decision can advise a flow. Only an enforced write path can stop a bypass. Stane can’t detect every malicious prompt or repair an incorrect source record.</p></details>
-      <details><summary>What does sensitive mean?<i data-icon="Plus"></i></summary><p>In a regular record, <code>sensitive</code> flags a field for downstream tools. The marker alone cannot hide, encrypt or redact a value. Each consumer must decide how to handle it.</p><p>A guard can use a restricted sensitive reading in a fixed check. A reading in range only satisfies that check. It cannot establish that the source is truthful.</p><a href="#docs/shared-rules">Explore sensitive fields</a></details>
-      <details><summary>What can I run today?<i data-icon="Plus"></i></summary><p>Stane is an experimental language in private preview. Run <code>stane scenario examples/controls</code> from the checkout to check 14 decisions offline. Try typed tasks with recorded replies, or evaluate rules through a local server.</p><p>The Linux writer commits the operation, receipt and decision event together in SQLite. You can revoke a grant and reconcile the journal. A live Dataverse writer and hosted Copilot deployment remain future work.</p></details>
-    </div>
-  </div>
-</section>
-<section class="last tone top-line"><div class="wrap"><div class="eyebrow">Get started</div><h2>Write your first rule.</h2><p>Run 14 scenarios offline. Change one penny and see which decision changes.</p><a class="btn primary" href="#docs/quickstart"><i data-icon="Terminal"></i>Open quickstart</a></div></section>
 </div>
 <div id="manual" class="wrap" hidden>
   <aside><span class="eyebrow">Documentation</span><nav aria-label="Guides" id="guide-nav"></nav><a href="#playground" class="textlink"><i data-icon="Terminal"></i>Playground</a></aside>
@@ -213,11 +198,10 @@
 </div>
 </main>
 <footer class="top-line"><div class="wrap bottom">
-<a href="./" class="brand" aria-label="Stane homepage"><img src="assets/stane.svg" alt="" width="23" height="32">Stane</a>
-<span>A programming language for humans to control AI agents.</span>
-<div><a href="#docs/quickstart">Docs</a><a href="#integrations">Integrations</a><button data-repo><i data-icon="github"></i> GitHub</button></div>
+  <a href="#home" class="brand" aria-label="Stane homepage"><img src="assets/stane.svg" alt="" width="23" height="32">Stane</a>
+  <div><a href="#docs/quickstart">Docs</a><a href="#playground">Playground</a><a href="https://github.com/stane-lang/website">GitHub</a></div>
 </div></footer>
-<dialog id="repo"><div class="dialog-head"><i data-icon="github"></i><button class="iconbtn" aria-label="Close" data-close><i data-icon="X"></i></button></div><h2>Stane on GitHub</h2><p>The website source, guides and playground are public. Installing the Stane CLI still requires access to the private language repository.</p><div class="actions"><a class="btn primary" href="https://github.com/stane-lang/website" target="_blank" rel="noopener">Website source</a><a class="btn outline" href="https://github.com/odenness/stane" target="_blank" rel="noopener">Private language repo</a></div></dialog>
+<dialog id="repo" aria-labelledby="repo-title"><div class="dialog-head"><i data-icon="github"></i><button class="iconbtn" aria-label="Close" data-close><i data-icon="X"></i></button></div><h2 id="repo-title">Stane on GitHub</h2><p>The website source, guides and playground are public. Installing the Stane CLI still requires access to the private language repository.</p><div class="actions"><a class="btn primary" href="https://github.com/stane-lang/website" target="_blank" rel="noopener">Website source</a><a class="btn outline" href="https://github.com/odenness/stane" target="_blank" rel="noopener">Private language repo</a></div></dialog>
 <dialog id="diagram" aria-labelledby="diagram-name">
   <div class="dialog-head"><h3 id="diagram-name"></h3><button type="button" class="iconbtn" aria-label="Close diagram"><i data-icon="X"></i></button></div>
   <div class="diagram-view" tabindex="0"><button type="button" aria-label="Zoom diagram" aria-pressed="false"><img alt=""></button></div>

@@ -404,13 +404,6 @@ $('#history').addEventListener('click',e=>{
 caseForm.oninput=inspectCase;
 caseForm.onsubmit=e=>{e.preventDefault();testCase(inspectCase());showRun()};
 $('#run-tests').onclick=runAll;
-document.addEventListener('click',e=>{
-  const link=e.target.closest('a[data-exercise]');
-  if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-  chooseExercise(link.dataset.exercise);
-  panel(narrowLab.matches?'log':'request');
-  fitPlayground();
-});
 
 const stageCanvas=$('#packets'), ctx=stageCanvas.getContext('2d');
 let frame=0;
@@ -537,72 +530,4 @@ const firstVisit=new IntersectionObserver(([item],observer)=>{
   if(!paused&&exercise==='writer'&&selected==='valid'&&generation<=3)play(current,true);
 },{threshold:.48});
 firstVisit.observe($('.stage'));
-
-// Both photographs share one coordinate system. The daylight scene omits the stars.
-const sky=$('#sky'),gc=sky.getContext('2d'),aurora=$('#aurora');
-let skyVisible=false, skyId=null,clock=0,lastTime=0;
-const stars=Array.from({length:150},(_,i)=>[.04+Math.random()*.94,.018+Math.random()*.74,.34+Math.random()*1.15,i*3.47]);
-function skyDraw(now){
-  skyId=null;
-  if(!skyVisible||paused||document.hidden)return;
-  const day=root.dataset.theme==='light';
-  if(now-lastTime>30){
-    clock+=Math.min(.06,(now-lastTime)*.001);lastTime=now;
-    const w=sky.clientWidth,h=sky.clientHeight;
-    if(w>0&&h>0){
-      surface(sky,w,h);
-      const t=clock;
-      gc.clearRect(0,0,w,h);gc.save();gc.scale(w/1902,h/827);gc.globalCompositeOperation='lighter';
-      if(!day)for(const [sx,sy,r,phi] of stars){
-        const f=.5+.5*Math.sin(t*(r+.3)+phi);
-        const x=1902*sx+Math.sin(phi+t*.28)*12,y=827*sy+Math.cos(t*.31+phi)*9;
-        gc.fillStyle='#bdefff';gc.globalAlpha=f*(sx<.55?.26:.74);
-        gc.beginPath();gc.arc(x,y,r+.5*f,0,Math.PI*2);gc.fill();
-      }
-      const aura=(x,y,r,k)=>{
-        const g=gc.createRadialGradient(x,y,0,x,y,r);
-        g.addColorStop(0,'#4bddff');g.addColorStop(.4,'#3191f25a');g.addColorStop(1,'#2261ed00');
-        gc.fillStyle=g;gc.globalAlpha=k;gc.fillRect(x-r,y-r,r*2,r*2);
-      };
-      const path=day?[[1497,247],[1255,362],[1595,443],[1214,660]]:[[1499,250],[1259,364],[1592,443],[1218,656]];
-      for(let i=0;i<3;i++){
-        const [ax,ay]=path[i],[bx,by]=path[i+1];
-        const q=(t*.66+3.2-i)%3.2;
-        if(q<1){
-          const v=Math.sin(q*Math.PI);
-          aura(ax+(bx-ax)*q,ay+(by-ay)*q,94,.53*v);
-          gc.lineWidth=5;gc.strokeStyle='#72cfff';gc.globalAlpha=v*.78;gc.shadowBlur=17;gc.shadowColor='#43dcff';
-          gc.beginPath();gc.moveTo(ax+(bx-ax)*Math.max(0,q-.2),ay+(by-ay)*Math.max(0,q-.2));gc.lineTo(ax+(bx-ax)*q,ay+(by-ay)*q);gc.stroke();gc.shadowBlur=0;
-        }
-      }
-      for(let j=0;j<24;j++){
-        const a=t*(.4+j%4*.027)+j*2.54,y=(j*71+t*14)%549;
-        const x=1437+Math.sin(a)*(250+Math.cos(j)*39);
-        if(x>1250&&x<1600&&Math.cos(a)>.06)continue;
-        if(day){
-          gc.globalCompositeOperation='source-over';gc.fillStyle='#3579dd';
-          gc.globalAlpha=(.21+.33*Math.sin(y*.0055));gc.beginPath();gc.arc(x,y+70,1.2+j%4*.55,0,2*Math.PI);gc.fill();
-          gc.globalCompositeOperation='lighter';
-        }else aura(x,y+70,3.5+(j%4),.8*Math.sin(y*.0055));
-      }
-      gc.save();gc.translate(1420,691);gc.scale(1,.18);aura(0,0,180,.32+.22*Math.sin(t*2.43));gc.restore();
-      for(let j=0;j<57;j++){
-        const f=j/57;
-        gc.strokeStyle='#81efff';gc.globalAlpha=(.2+.2*Math.sin(t*(2.3+f)+j*9.57))*(1-f*.7);
-        gc.lineWidth=1+j%3*.6;gc.beginPath();
-        const x=1417+Math.sin(j*7.8+t*.73)*(52+f*133),y=690+f*136+Math.sin(t*2+j)*2;
-        gc.moveTo(x-14,y);gc.lineTo(x+21,y);gc.stroke();
-      }
-      gc.restore();
-    }
-  }
-  skyId=requestAnimationFrame(skyDraw);
-}
-function skyStart(){if(!skyId)skyId=requestAnimationFrame(skyDraw)}
-new IntersectionObserver(([e])=>{skyVisible=e.isIntersecting;skyStart()}).observe(aurora);
-window.addEventListener('stane-motion',()=>{
-  if(paused)gc.clearRect(0,0,sky.width,sky.height);
-  skyStart();
-});
-document.addEventListener('visibilitychange',skyStart);
 }
