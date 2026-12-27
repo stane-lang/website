@@ -6,26 +6,26 @@
 <meta name="theme-color" content="#070c14">
 <meta name="description" content="Stane is a programming language for humans to control AI agents. Write guards that check tool calls against trusted facts before they run.">
 <title>Stane — A programming language for humans to control AI agents</title>
-<link rel="icon" href="assets/stane.svg" type="image/svg+xml">
-<link rel="preload" href="assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="public/assets/stane.svg" type="image/svg+xml">
+<link rel="preload" href="public/assets/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.staneTheme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="home.css">
-<script defer src="handbook.js"></script><script defer src="site.js"></script>
-<script defer src="landscape.js"></script><script defer src="controls.js"></script><script defer src="guard.js"></script>
+<link rel="stylesheet" href="public/style.css">
+<link rel="stylesheet" href="public/home.css">
+<script defer src="public/handbook.js"></script><script defer src="public/site.js"></script>
+<script defer src="public/landscape.js"></script><script defer src="public/controls.js"></script><script defer src="public/guard.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <svg class="symbols" aria-hidden="true"><symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.795 23.385c.6.113.82-.26.82-.58v-2.24c-3.338.727-4.042-1.414-4.042-1.414-.546-1.388-1.333-1.757-1.333-1.757-1.089-.745.083-.73.083-.73 1.205.086 1.84 1.238 1.84 1.238 1.07 1.835 2.807 1.305 3.492.998.106-.777.417-1.305.762-1.605-2.665-.305-5.466-1.333-5.466-5.93 0-1.312.469-2.382 1.236-3.222-.123-.303-.535-1.523.117-3.176 0 0 1.008-.322 3.3 1.23a11.5 11.5 0 0 1 6.009 0c2.29-1.552 3.298-1.23 3.298-1.23.654 1.653.242 2.873.119 3.176.768.84 1.233 1.91 1.233 3.222 0 4.61-2.806 5.62-5.48 5.918.43.372.814 1.102.814 2.222v3.3c0 .323.216.698.825.58A12 12 0 0 0 12 .5Z"/></symbol></svg>
 <header id="header">
   <div class="wrap bar">
-    <a href="#home" class="brand" aria-label="Stane homepage"><img src="assets/stane.svg" alt="" width="26" height="36">Stane</a>
+    <a href="#home" class="brand" aria-label="Stane homepage"><img src="public/assets/stane.svg" alt="" width="26" height="36">Stane</a>
     <nav id="nav" aria-label="Main navigation">
       <a href="#docs/quickstart">Docs</a>
       <a href="#playground">Playground</a>
     </nav>
     <div class="right">
-      <a class="git" href="https://github.com/stane-lang/website" aria-label="Stane website on GitHub">
+      <a class="git" href="https://github.com/stane-lang/stane" aria-label="Stane language on GitHub">
         <i data-icon="github"></i><span>GitHub</span>
       </a>
       <button class="iconbtn theme" aria-label="Use light theme" title="Use light theme"><i data-icon="Sun"></i><i data-icon="Moon"></i></button>
@@ -96,10 +96,10 @@
     <div class="install">
       <div class="install-line">
         <i data-icon="Terminal"></i>
-        <code id="install-cmd">cargo install <span>--git</span> https://github.com/odenness/stane <span class="tail"><span>--locked</span> stane</span></code>
+        <code id="install-cmd">cargo install <span>--git</span> https://github.com/stane-lang/stane <span class="tail"><span>--locked</span> stane</span></code>
         <button class="iconbtn" data-copy="install-cmd" title="Copy install command" aria-label="Copy install command"><i data-icon="Copy"></i></button>
       </div>
-      <div class="install-help"><button data-repo>Private preview</button><span>·</span>Repository access required</div>
+      <div class="install-help"><a href="https://github.com/stane-lang/stane">Experimental preview</a><span>·</span>Rust 1.89+</div>
     </div>
     <div class="hero-links">
       <a href="#playground"><i data-icon="Play"></i>Try the playground</a>
@@ -145,7 +145,7 @@
       <div class="track">
         <canvas id="packets" aria-hidden="true"></canvas>
         <div id="send-node" class="station"><div class="machine"><i data-icon="Cpu"></i></div><b id="src-label">Local model</b><small id="req-label">REQ-1</small></div>
-        <div id="guard-node" class="station"><div class="machine"><img src="assets/stane.svg" alt=""><span></span></div><b>Stane guard</b><small id="guard-label">Ready</small></div>
+        <div id="guard-node" class="station"><div class="machine"><img src="public/assets/stane.svg" alt=""><span></span></div><b>Stane guard</b><small id="guard-label">Ready</small></div>
         <div id="queue-node" class="station"><div class="machine"><i data-icon="Layers"></i><div id="queue">0</div></div><b>Review queue</b><small id="out-label">0 entries</small></div>
       </div>
       <div class="result" aria-live="polite" aria-atomic="true"><div class="verdict" id="verdict">Ready</div><p id="reason">Select a scenario or send your own request.</p></div>
@@ -198,10 +198,9 @@
 </div>
 </main>
 <footer class="top-line"><div class="wrap bottom">
-  <a href="#home" class="brand" aria-label="Stane homepage"><img src="assets/stane.svg" alt="" width="23" height="32">Stane</a>
-  <div><a href="#docs/quickstart">Docs</a><a href="#playground">Playground</a><a href="https://github.com/stane-lang/website">GitHub</a></div>
+  <a href="#home" class="brand" aria-label="Stane homepage"><img src="public/assets/stane.svg" alt="" width="23" height="32">Stane</a>
+  <div><a href="#docs/quickstart">Docs</a><a href="#playground">Playground</a><a href="https://github.com/stane-lang/stane">GitHub</a></div>
 </div></footer>
-<dialog id="repo" aria-labelledby="repo-title"><div class="dialog-head"><i data-icon="github"></i><button class="iconbtn" aria-label="Close" data-close><i data-icon="X"></i></button></div><h2 id="repo-title">Stane on GitHub</h2><p>The website source, guides and playground are public. Installing the Stane CLI still requires access to the private language repository.</p><div class="actions"><a class="btn primary" href="https://github.com/stane-lang/website" target="_blank" rel="noopener">Website source</a><a class="btn outline" href="https://github.com/odenness/stane" target="_blank" rel="noopener">Private language repo</a></div></dialog>
 <dialog id="diagram" aria-labelledby="diagram-name">
   <div class="dialog-head"><h3 id="diagram-name"></h3><button type="button" class="iconbtn" aria-label="Close diagram"><i data-icon="X"></i></button></div>
   <div class="diagram-view" tabindex="0"><button type="button" aria-label="Zoom diagram" aria-pressed="false"><img alt=""></button></div>

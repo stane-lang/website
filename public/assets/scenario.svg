@@ -92,5 +92,5 @@
 <polyline points="1318,615 1456,615" fill="none" stroke="#1b2536" stroke-width="1.8" marker-end="url(#tip)"/>
 <text x="1410" y="604" font-size="15" text-anchor="middle"><tspan font-weight="700">11</tspan> Report</text>
 <text x="30" y="758" fill="#4d6078" font-size="14">Step 9 follows the first case. The request says £184.51 and the ledger fixture says £184.50. The scenario expects Reject(InvalidAmount). No tool runs.</text>
-<text x="30" y="788" fill="#4d6078" font-size="14">Drawn from odenness/stane, main at 72b47c1, 27 December 2026.</text>
+<text x="30" y="788" fill="#4d6078" font-size="14">Based on stane-lang/stane at 7e21624, examples/controls/invoice.stane.</text>
 </svg>

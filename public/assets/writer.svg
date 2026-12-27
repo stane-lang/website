@@ -135,5 +135,5 @@
 <polyline points="815,823 585,823" fill="none" stroke="#1b2536" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#tip)"/>
 <text x="700" y="812" font-size="15" text-anchor="middle"><tspan font-weight="700">15</tspan> Add authorised review</text>
 <text x="30" y="958" fill="#4d6078" font-size="14">Dashed paths show an exact retry (8b), a refusal (12b) or the one new effect allowed for Created (15). The writer commits before replying.</text>
-<text x="30" y="988" fill="#4d6078" font-size="14">Drawn from odenness/stane, main at 72b47c1, 27 December 2026.</text>
+<text x="30" y="988" fill="#4d6078" font-size="14">Stane writer prototype, revision 72b47c1, 27 December 2026. This component is separate from the public CLI.</text>
 </svg>

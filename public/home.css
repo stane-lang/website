@@ -125,8 +125,8 @@
   font-size:.805rem;
   color:color-mix(in srgb,var(--sub) 88%,var(--sky));
 }
-.install-help button{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--edge)}
-.install-help button:hover{color:var(--ice)}
+.install-help a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--edge)}
+.install-help a:hover{color:var(--ice)}
 .hero-links{margin-top:clamp(22px,3.8svh,42px);display:flex;align-items:center;gap:28px}
 .hero-links a{display:flex;gap:9px;align-items:center;font-weight:520;font-size:.945rem;letter-spacing:-.025em;padding:6px 0}
 .hero-links a:first-child{color:var(--ice)}

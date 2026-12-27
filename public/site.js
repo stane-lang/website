@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const root = document.documentElement;
-const icon = name => '<svg class="icon" aria-hidden="true"><use href="'+(name==='github'?'':'assets/ui.svg')+'#'+name+'"></use></svg>';
+const icon = name => '<svg class="icon" aria-hidden="true"><use href="'+(name==='github'?'':'public/assets/ui.svg')+'#'+name+'"></use></svg>';
 const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 $$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const label = (el,str)=>{el.title=str;el.setAttribute('aria-label',str)};
@@ -51,16 +51,6 @@ function motionUI(){
 motion.onclick=()=>{paused=!paused;motionUI()};
 reduced.addEventListener('change',()=>{paused=reduced.matches;motionUI()});
 motionUI();
-
-// The language is in private preview, while the website repository is public.
-const repo=$('#repo');
-$$('[data-repo]').forEach(el=>el.onclick=()=>repo.showModal());
-$('[data-close]').onclick=()=>repo.close();
-repo.addEventListener('click',e=>{
-  if(e.target!==repo)return;
-  const b=repo.getBoundingClientRect();
-  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)repo.close();
-});
 
 function highlight(source){
   const pattern=/\/\/.*|"(?:\\.|[^"\\])*"|\b(?:scenario|request|expect|approved|true|false|constraint|minimum|maximum|must|equal|satisfies|module|pub|import|use|guard|facts|require|not|is|and|from|borrow|as|release|perform|on|once|expires|audit|acquire|hold|reason|using|permit|enum|tool|requires|policy|revision|stane|on|write|fn|if|else|let|test|workflow|return|type|assert|match|new|allow|agent|budget|perform|ask|key|approval|resource|read)\b|\b\d+\b|\b[A-Z]\w*\b|\b[a-z]\w*(?=\()/g;
@@ -139,8 +129,7 @@ function route(){
       '<section><h2>'+esc(s.heading)+'</h2><p>'+esc(s.body)+'</p>'+
       (s.code?editor(s.lang,s.code,'block'+i,s.lang==='Stane'):'')+
       (s.note?'<p class="tip">'+esc(s.note)+'</p>':'')+(s.diagram?figure(s.diagram):'')+'</section>'
-    ).join('')+'<div class="actions"><a class="btn primary" href="'+(next?'#docs/'+next.id:'#playground')+'">'+icon(next?'BookOpen':'Terminal')+(next?esc(next.title):'Try the playground')+'</a><button class="btn outline" id="manual-source">'+icon('github')+'Repository access</button></div>';
-    $('#manual-source').onclick=()=>repo.showModal();
+    ).join('')+'<div class="actions"><a class="btn primary" href="'+(next?'#docs/'+next.id:'#playground')+'">'+icon(next?'BookOpen':'Terminal')+(next?esc(next.title):'Try the playground')+'</a><a class="btn outline" href="https://github.com/stane-lang/stane/blob/main/'+esc(selected.path)+'">'+icon('github')+'Related guide on GitHub</a></div>';
     window.scrollTo({top:0,behavior:'instant'});
     $('#main').focus({preventScroll:true});
   }else if(cameFromDocs){

@@ -16,6 +16,6 @@ The reserved artwork policy does not change the licences of third-party componen
 
 - [Inter](public/assets/Inter-LICENSE.txt) is distributed under the SIL Open Font License 1.1.
 - The [Lucide and Feather notices](public/assets/Lucide-LICENSE.txt) cover the interface icons in `ui.svg`.
-- The GitHub mark in `public/index.html` identifies links to GitHub. It belongs to GitHub.
+- The GitHub mark in `index.html` identifies links to GitHub. It belongs to GitHub.
 
 This repository’s licence covers the website only. The Stane compiler and runtime are distributed separately.

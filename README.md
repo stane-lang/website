@@ -1,6 +1,8 @@
 # Stane website
 
-Stane is a programming language for humans to control AI agents. This repository contains the public website, five guides and an interactive playground. The compiler and runtime are in the [Stane language repository](https://github.com/odenness/stane), which is still in private preview.
+[Website](https://stane-lang.github.io/website/) · [Playground](https://stane-lang.github.io/website/#playground) · [Quickstart](https://stane-lang.github.io/website/#docs/quickstart) · [Language source](https://github.com/stane-lang/stane)
+
+Stane is a programming language for humans to control AI agents. This repository contains the public website, five guides and an interactive playground. The compiler and runtime are available as an experimental open-source preview.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/homepage-dark.jpg">
@@ -11,13 +13,13 @@ Try the one-penny test. Open the playground, choose **Invoices** and select **Ex
 
 ## Run locally
 
-From the repository root, serve the `public/` directory with a static web server. For example, with Python 3 installed, run
+From the repository root, start a static web server with Python 3.
 
 ```sh
-python -m http.server 8080 --bind 127.0.0.1 --directory public
+python -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open [localhost](http://127.0.0.1:8080/). No build, package installation, API key or model access is required. To deploy, publish only the contents of `public/`. Guide routes use URL fragments and need no rewrite rules.
+Open [localhost](http://127.0.0.1:8080/). No build, package installation, API key or model access is required. GitHub Pages publishes the root of `main`. Keep `index.html` beside the `public/` directory. Relative asset paths and hash routes support the `/website/` project URL.
 
 ## What the playground does
 
@@ -26,14 +28,14 @@ The browser simulates guard decisions and a local invoice writer in JavaScript. 
 Run the website’s regression tests with Node.js 20 or newer.
 
 ```sh
-node --test test/controls.test.cjs
+node --test
 ```
 
 ## Source map
 
 | Path | Purpose |
 | --- | --- |
-| `public/index.html` and `public/home.css` | Homepage, navigation and animated Stane mark |
+| `index.html` and `public/home.css` | Homepage, navigation and animated Stane mark |
 | `public/landscape.js` | Highland contours and logo replay |
 | `public/style.css` | Shared styles, playground and documentation |
 | `public/site.js` | Navigation, theme transitions, copy controls and the guide reader |
@@ -46,7 +48,7 @@ node --test test/controls.test.cjs
 
 Use the exercise menu to switch between the writer and four sets of guard scenarios. **Run 14 tests** checks the original inputs and expected operations or reasons. Select a log entry to inspect it. An edited example keeps its original expectation. A test passes if the decision matches that expectation, even when a request is refused. Scenario tests have no effect on the writer queue.
 
-With access to the private language repository, run the reference tests from its repository root.
+Clone the [Stane language repository](https://github.com/stane-lang/stane) and run the reference tests from its root with Rust 1.89 or newer.
 
 ```sh
 cargo run --quiet --locked --offline -- scenario examples/controls
@@ -64,7 +66,7 @@ Recheck the fixtures and guard logic in `controls.js` when updating the examples
 
 ## Invoice writer demonstration
 
-See examples/controls/invoice.stane, examples/controls/finance.stane, adapters/guard/POLICIES.md and adapters/guard/src/policy/mod.rs in the language source. Verify the decision order against any new version before release. The separate read-only Validate example has its own review threshold. It is not the rule in this playground.
+The browser simulates the writer. The public CLI evaluates the proposal. Compare the playground with [invoice.stane](https://github.com/stane-lang/stane/blob/main/examples/controls/invoice.stane) and [finance.stane](https://github.com/stane-lang/stane/blob/main/examples/controls/finance.stane) when the language changes.
 
 | Scenario | Final result | Reviews in session |
 |---|---|---|

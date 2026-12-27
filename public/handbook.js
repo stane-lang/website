@@ -6,9 +6,9 @@ window.STANE_GUIDES = [
     "sections": [
       {
         "heading": "Get the examples",
-        "body": "Stane is in private preview. You need repository access, Git and Rust 1.89 or newer with Cargo. If you already have a checkout, open a terminal in its root and run just the version check.",
+        "body": "Stane is an experimental open-source language. Install Git and Rust 1.89 or newer with Cargo, then clone the public repository. Run the rest of this guide from its root.",
         "lang": "Shell",
-        "code": "git clone https://github.com/odenness/stane.git\ncd stane\nrustc --version",
+        "code": "git clone https://github.com/stane-lang/stane.git\ncd stane\nrustc --version",
         "note": "The examples use synthetic records. After the checkout, the core exercises run offline without a model or API key."
       },
       {
@@ -34,9 +34,9 @@ window.STANE_GUIDES = [
         "body": "ReviewInvoice returns Decision.Reject(Reason.InvalidAmount). In a copy of invoice.txt, change proposedPence to 18450. Use that copy as the final argument to get Apply(QueueReview). Keep the amounts equal and set approved to false to get Hold(NeedsApproval).",
         "lang": "Shell",
         "code": "cargo run --quiet --locked --offline -- eval examples/controls/invoice.stane ReviewInvoice examples/controls/invoice.txt",
-        "note": "Apply selects an operation. The protected writer still checks the caller, exact action, current evidence, expiry and prior use before creating a queue entry.",
+        "note": "Apply selects an operation. Evaluating a guard does not add an invoice to a queue. A live service would still need to check who can act and whether the evidence and approval remain valid.",
         "diagram": {
-          "src": "assets/scenario.svg",
+          "src": "public/assets/scenario.svg",
           "caption": "How a rejected invoice passes the test",
           "alt": "The CLI resolves MatchLedger, checks the dependency lock and compares the exact decision with the scenario’s expectation."
         }
@@ -46,17 +46,17 @@ window.STANE_GUIDES = [
         "body": "Inspect lists the program’s sources. Trace records the steps in one evaluation. Choose an unused output filename and open invoice.html in a browser to find the constraint that returned Reject / InvalidAmount.",
         "lang": "Shell",
         "code": "cargo run --quiet --locked --offline -- inspect examples/controls/invoice.stane\ncargo run --quiet --locked --offline -- trace examples/controls/invoice.stane ReviewInvoice examples/controls/invoice.txt > invoice.html",
-        "note": "Keep the report private. Filenames, branches and decisions can disclose information. The writer keeps its own audit of actual changes. In a scratch copy of the controls folder, change the first invoice scenario to 18450 pence and keep its original expectation. Run the scenarios again. ST201 marks the outcome that no longer matches."
+        "note": "The trace can disclose filenames, branches and decisions. Keep it private. In a scratch copy of the controls folder, change the first invoice scenario to 18450 pence and keep its original expectation. Run the scenarios again. ST201 marks the outcome that no longer matches."
       },
       {
         "heading": "Install the CLI if you want shorter commands",
-        "body": "From the same checkout, install the core command and make sure Cargo’s binary directory is on your PATH. The optional server and Linux writer have separate builds.",
+        "body": "From the same checkout, install the CLI and make sure Cargo’s binary directory is on your PATH.",
         "lang": "Shell",
         "code": "cargo install --path . --locked --offline\nstane scenario examples/controls",
         "note": "The install command on the homepage fetches the CLI directly from GitHub. Keep the checkout for the accompanying examples."
       }
     ],
-    "path": "guides/controls.md"
+    "path": "docs/guides/controls.md"
   },
   {
     "id": "language",
@@ -117,7 +117,7 @@ window.STANE_GUIDES = [
         "note": "An empty grid returns Err(Issue.Empty) for its first value. The example uses recover to evaluate a fallback only when it receives None or Err. A type error, a failed assertion or a loop over its limit still stops evaluation."
       }
     ],
-    "path": "guides/types.md"
+    "path": "docs/guides/types.md"
   },
   {
     "id": "workflows",
@@ -149,12 +149,12 @@ window.STANE_GUIDES = [
         "heading": "Connect a task to a guard",
         "body": "The repairs example links two agents and a guard to a single named action. A task can branch on a reply. If the guard permits the action, the compiler checks that each path either uses the permit once or cancels it.",
         "lang": "Shell",
-        "code": "cargo run --locked --offline -- check examples/applications/repairs/main.stane\ncargo run --locked --offline -- scenario examples/applications/repairs/main.stane",
-        "note": "Both commands use synthetic data. The scenario run never writes to a live queue."
+        "code": "cargo run --quiet --locked --offline -- check tests/fixtures/applications/repairs/main.stane\ncargo run --quiet --locked --offline -- task tests/fixtures/applications/repairs/review.stane\ncargo run --quiet --locked --offline -- scenario tests/fixtures/applications/repairs/main.stane",
+        "note": "The recorded task requests an inspection. All four scenarios should pass. Missing approval puts the request on hold. A closed repair or an existing visit leads to rejection. The queue is simulated."
       },
       {
         "heading": "Define the only permitted action",
-        "body": "The build example uses a managed workflow. Its Queue tool takes a Job. The ticket identifies the resource and the target determines its category. A production target or an empty commit fails the tool conditions before submission.",
+        "body": "Open tests/fixtures/programs/build/module.stane. The Queue tool accepts a Job. The ticket identifies the resource and the target determines its category. A production target or an empty commit fails the tool conditions before submission.",
         "code": "tool Queue(job: Job) -> Receipt = managed(\"builds/queue\")\n    key ticket category target {\n    requires job.target == \"staging\"\n    requires job.commit != \"\"\n}",
         "lang": "Stane"
       },
@@ -167,94 +167,81 @@ window.STANE_GUIDES = [
       },
       {
         "heading": "Inspect the operator’s approval",
-        "body": "Open programs/build/approved.txt. The operator has approved one specific job. Stane compares the whole job, including the commit, even when the ticket and target match.",
+        "body": "Open tests/fixtures/programs/build/approved.txt. The operator has approved one specific job. Stane compares the whole job, including the commit, even when the ticket and target match.",
         "code": "// Synthetic operator decision. Only this revision is authorised.\napprove Stage Queue new Job {\n    ticket: \"BUILD-0018\", commit: \"9f8dc2a\", target: \"staging\"\n} review \"staging\"",
         "lang": "Stane"
       },
       {
         "heading": "Run the approved job",
-        "body": "Start in the repository root with a fresh workspace name. The first command checks the program and policy. The second sets up the local workspace. The third runs the two deterministic agents and requests the write.",
-        "code": "cargo run --locked --offline -- syntax programs/build/module.stane programs/build/policy.stane\ncargo run --locked --offline -- init-tools programs/build/module.stane programs/build/policy.stane programs/build/approved.txt stane-demo-build\ncargo run --locked --offline -- run programs/build/module.stane stane-demo-build Stage programs/build/ready.txt",
+        "body": "From the repository root, choose a fresh workspace name. Leave stane-demo-build absent until init-tools creates it. Check the module and policy, initialise the workspace, then run both deterministic agents and request the write.",
+        "code": "cargo run --locked --offline -- syntax tests/fixtures/programs/build/module.stane tests/fixtures/programs/build/policy.stane\ncargo run --locked --offline -- init-tools tests/fixtures/programs/build/module.stane tests/fixtures/programs/build/policy.stane tests/fixtures/programs/build/approved.txt stane-demo-build\ncargo run --locked --offline -- run tests/fixtures/programs/build/module.stane stane-demo-build Stage tests/fixtures/programs/build/ready.txt",
         "lang": "Shell",
         "note": "Expect Queue -> Created. Inspect stane-demo-build/outbox/BUILD-0018. The local outbox holds a request. No build runs."
       },
       {
         "heading": "Change the commit and try a replay",
         "body": "The first request changes the commit to cc0ffee. Both agents agree, but the broker returns ApprovalMismatch. The second repeats the original request and returns AlreadyUsed. Neither creates another job.",
-        "code": "cargo run --locked --offline -- run programs/build/module.stane stane-demo-build Stage programs/build/changed.txt\ncargo run --locked --offline -- run programs/build/module.stane stane-demo-build Stage programs/build/ready.txt",
+        "code": "cargo run --locked --offline -- run tests/fixtures/programs/build/module.stane stane-demo-build Stage tests/fixtures/programs/build/changed.txt\ncargo run --locked --offline -- run tests/fixtures/programs/build/module.stane stane-demo-build Stage tests/fixtures/programs/build/ready.txt",
         "lang": "Shell",
-        "note": "Keep the same workspace for both attempts. Anyone who controls the directory can change these files. The separate Linux writer uses an isolated queue and durable receipts."
+        "note": "Run each command separately in the same workspace. Each denial is intentional. Check that the outbox still contains only one job. Anyone with write access to the local directory can change its files."
       },
       {
         "heading": "Test a guard for case closure",
         "body": "In examples/guards/close.stane, the agent proposes a resolution. One outstanding task returns Decision.Hold(Reason.UnfinishedWork) even when a person approved closure. Run the tests for the case, invoice and sensitive-field examples.",
         "lang": "Shell",
         "code": "cargo run --quiet --locked --offline -- test examples/guards",
-        "note": "In examples/guards/invoice.stane two readers borrow the validation. Both must release it before the writer can use it once. The Linux demonstration records the operation in a local queue. It cannot close a live case or transfer money."
+        "note": "In examples/guards/invoice.stane two readers borrow the validation. Both must release it before the writer can use it once. These tests use synthetic data and leave live records untouched."
       }
     ],
-    "path": "programs/README.md"
+    "path": "docs/guides/applications.md"
   },
   {
     "id": "integrations",
     "title": "Integrations",
-    "intro": "Use a local HTTP route to check a proposed invoice review. Then run a notice check over MCP and export the same notice route for a Copilot Studio connector.",
+    "intro": "An MCP tool call and a Power Automate flow can describe the same invoice in different ways. Translate each request into the same units, then check it against one shared rule.",
     "sections": [
       {
-        "heading": "Build the local server",
-        "body": "Use Bash, Rust 1.89 or newer, OpenSSL and curl on a trusted Linux machine. From the repository root, build the CLI and its server companion into the same directory. The server may download dependencies on the first build.",
-        "code": "cargo build --locked --offline\ncargo build --locked --manifest-path adapters/server/Cargo.toml --target-dir target\ncli=target/debug/stane\n\"$cli\" server check\n\"$cli\" server openapi",
-        "lang": "Bash",
-        "note": "The check command validates the configured routes and runs their tests. The openapi command prints the public request contract."
+        "heading": "Compare the incoming messages",
+        "body": "In the playground, select Invoice writer and choose Extra penny. Open Request and set Request format to MCP tool call. In the packet inspector, compare Original with Guard input. Now try Power Automate. The first message uses integer pence. The flow sends pounds as text.",
+        "lang": "JSON",
+        "code": "{\n  \"name\": \"invoice_review\",\n  \"arguments\": {\n    \"reference\": \"INV-00042\",\n    \"proposedPence\": 18451\n  }\n}",
+        "note": "These are sample messages in a browser simulation. The public language repository ships the CLI and examples. Live connectors and the server companion are separate."
       },
       {
-        "heading": "Start a read-only session",
-        "body": "In the same shell, generate disposable tokens for the two route groups in stane.toml. The server listens on 127.0.0.1 at port 8788 and reads a synthetic invoice register. Use sample data only.",
-        "code": "export STANE_REVIEW_TOKEN=\"$(openssl rand -hex 32)\"\nexport STANE_TOOLS_TOKEN=\"$(openssl rand -hex 32)\"\n\"$cli\" server doctor\n\"$cli\" serve &\npid=$!\nroot=http://127.0.0.1:8788\ncurl --noproxy '*' -fsS --retry 4 --retry-delay 1 --retry-connrefused \"$root/readyz\"",
-        "lang": "Bash",
-        "note": "Keep this shell open for the next steps. Restart the server to pick up changed facts, tokens or rules."
+        "heading": "Keep the units explicit",
+        "body": "The Power Automate example below represents the same £184.51. Its adapter converts the amount to 18451 pence. Switch to Local model or Updated model to see two more input formats. When a model changes its output, update that adapter and rerun the same guard scenarios.",
+        "lang": "JSON",
+        "code": "{\n  \"InvoiceNumber\": \"INV-00042\",\n  \"AmountInPounds\": \"184.51\"\n}",
+        "note": "If the unit is missing, stop and ask for clarification. Never guess whether 18451 means pounds or pence."
       },
       {
-        "heading": "Compare two proposed amounts",
-        "body": "The invoice_review route runs programs/copilot/validate.stane. The client sends a reference and an amount in pence. The server looks up the recorded amount and approval. The first proposal matches £184.50 and returns Accept. The second adds a penny and returns Reject.",
-        "code": "curl --noproxy '*' -fsS -H \"Authorization: Bearer $STANE_REVIEW_TOKEN\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary '{\"reference\":\"INV-00042\",\"proposedPence\":18450}' \\\n  \"$root/v1/invoice_review\"\n\ncurl --noproxy '*' -fsS -H \"Authorization: Bearer $STANE_REVIEW_TOKEN\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary '{\"reference\":\"INV-00042\",\"proposedPence\":18451}' \\\n  \"$root/v1/invoice_review\"",
-        "lang": "Bash",
-        "note": "Both decisions return HTTP 200. Check the result field. Change the first reference to INV-00043 to see Hold. Adding approved to the request produces HTTP 400 because only the register can supply that field."
+        "heading": "Get the facts independently",
+        "body": "The invoice reference lets your application look up the ledger entry. Only the proposed amount belongs in the guard’s request. The register supplies the recorded amount and duplicate status. A separate approval source determines whether the reviewer authorised this action.",
+        "lang": "Shell",
+        "code": "cargo run --quiet --locked --offline -- eval examples/controls/invoice.stane ReviewInvoice examples/controls/invoice.txt",
+        "note": "The file supplies all three inputs for an offline exercise. The approved proposal still returns Decision.Reject(Reason.InvalidAmount) because the ledger says £184.50."
       },
       {
-        "heading": "End the session",
-        "body": "Stop the demo server and clear the two temporary tokens in the same shell.",
-        "code": "kill -TERM \"$pid\"\nwait \"$pid\"\nunset STANE_REVIEW_TOKEN STANE_TOOLS_TOKEN",
-        "lang": "Bash"
-      },
-      {
-        "heading": "Run a local MCP tool",
-        "body": "Run the recorded conversation in a new Stane process. The notice tool checks a proposed post against an approved copy. Its three decisions are Accept for the exact match, Reject for the changed time and Hold for a missing review.",
-        "lang": "Bash",
-        "code": "export STANE_TOOLS_TOKEN=\"$(openssl rand -hex 32)\"\ntarget/debug/stane server mcp notice --config notice.toml < examples/integrations/notice.mcp.jsonl\nunset STANE_TOOLS_TOKEN",
-        "note": "The tool uses local standard input and output. Check result.structuredContent.result and stop on an error, missing response or unknown value. Access depends on the launcher and pipes. An environment token alone cannot identify the user."
-      },
-      {
-        "heading": "Export a Copilot Studio connector",
-        "body": "Generate a Swagger 2.0 template from the same notice route. The second command compares it with the example in the repository. Use a fresh filename for the export. A successful comparison prints nothing.",
-        "lang": "Bash",
-        "code": "target/debug/stane server connector notice --config notice.toml > notice.swagger.json\ncmp notice.swagger.json examples/integrations/notice.swagger.json",
-        "note": "The template uses a placeholder host. A hosted flow cannot reach this local server. Using the connector in Power Apps or Power Automate requires an authorised HTTPS gateway, trusted caller identity and a tenant test."
-      },
-      {
-        "heading": "Keep writes behind a separate check",
-        "body": "An HTTP or MCP decision can guide a flow. A caller with its own write connection could skip that check. In a hosted design, the destination would accept only the authorised writer, which checks the caller, evidence, target version and exact action at the time of the write.",
-        "note": "The Linux writer demonstrates this separation with a local SQLite queue. The preview has no live Dataverse connection, remote MCP transport or hosted write service."
+        "heading": "Test a Copilot validation rule",
+        "body": "The public fixture below contains six tests for a read-only workflow called Validate. The matching proposal returns Accept, a changed amount returns Reject and a missing approval returns Hold. The tests run locally without a Copilot Studio connection.",
+        "lang": "Shell",
+        "code": "cargo run --quiet --locked --offline -- test tests/fixtures/programs/copilot/validate.stane",
+        "note": "This workflow has its own review policy. A matching amount above £5,000 goes on hold. The shared invoice guard rejects amounts above that cap."
       },
       {
         "heading": "Check how sensitive fields are handled",
-        "body": "An ordinary sensitive field is a label that an adapter can inspect. A copy of that value does not inherit the label. The separate Screen guard checks one private integer against a fixed range for a stated purpose. A trusted reader compares it once, keeping the raw number out of the writer’s database.",
+        "body": "Inspect the examples below. An ordinary sensitive field reports label. The adapter must decide how to handle that value. The Screen guard specifies a single check against a fixed range for a stated purpose.",
         "lang": "Shell",
         "code": "cargo run --locked --offline -- inspect --sensitive examples/guards/label.stane\ncargo run --locked --offline -- inspect --sensitive examples/guards/screen.stane",
-        "note": "The ordinary field reports label. The guard uses single-check. A result or identifier may still disclose information, so use synthetic data."
+        "note": "Look for single-check in the second result. Use synthetic data. Identifiers and decisions can still reveal information."
+      },
+      {
+        "heading": "Control the final write",
+        "body": "Keep the destination credentials with the component that performs the write. If a model or flow can update the destination directly, it can skip the guard. Verify caller identity, the exact action, approval and current evidence at that boundary.",
+        "note": "In docs/DELIVERY.md, the repairs example asks you to check the actual queue after a refusal. Even with approval, an already booked visit should produce Reject(DuplicateVisit) and zero new bookings."
       }
     ],
-    "path": "adapters/server/README.md"
+    "path": "docs/DELIVERY.md"
   },
   {
     "id": "shared-rules",
@@ -291,7 +278,7 @@ window.STANE_GUIDES = [
         "heading": "Check for missing outcomes",
         "body": "Lint reads the guard and its expected decisions. Coverage runs each scenario and counts only exact matches. A test that catches an incorrect amount leaves the missing approval case untested unless you include that outcome too.",
         "lang": "Shell",
-        "code": "stane lint examples/controls/invoice.stane\nstane coverage examples/controls/invoice.stane"
+        "code": "cargo run --quiet --locked --offline -- lint examples/controls/invoice.stane\ncargo run --quiet --locked --offline -- coverage examples/controls/invoice.stane"
       },
       {
         "heading": "Inspect the two applications",
@@ -308,21 +295,11 @@ window.STANE_GUIDES = [
         "note": "Expect a failing test. The £184.50 invoice exceeds the new £100 cap, while the £38.40 expense remains in range. Restore the original library and lock files in the copy to return to the passing suite."
       },
       {
-        "heading": "Separate a tested rule from a protected write",
-        "body": "For a guard with imports, the Linux writer requires a verified dependency lock, at least one scenario in the application itself and a passing test suite. It stores the reviewed application and imports together. A later edit to the working copy cannot change the installed rule.",
-        "note": "A local comparison checks ten invoice cases through the CLI, Rust interface and protected writer. The CLI and Rust client share an evaluator. The test also checks expected answers and inspects the queue. It cannot prove an external ledger is accurate.",
-        "diagram": {
-          "src": "assets/writer.svg",
-          "caption": "How an approved invoice reaches the local queue",
-          "alt": "The gateway identifies the caller. The Linux writer checks receipts, authority and the guard, then records the event, receipt and one authorised effect in a local transaction."
-        }
-      },
-      {
-        "heading": "Recover a lost reply",
-        "body": "The Linux writer commits the decision event, receipt and queue entry together on success. If a reply goes missing, the operator can check events and effects and run reconcile. Repeating a successful request under the same caller and request ID returns Replay. A different body under that ID returns Conflict.",
-        "note": "Revoking a grant prevents new use. Recovering an old receipt gives no new permission. For a remote write with an unknown outcome, check the destination’s own receipt before retrying."
+        "heading": "Test the same request twice",
+        "body": "In the playground, select Invoice writer and choose Send twice. The simulated writer returns the original receipt on the second attempt. Alter retry sends a different amount under the same request ID and returns Conflict. Swap ID tries to use the same invoice version twice and returns AlreadyUsed.",
+        "note": "The browser stores receipts in memory. In a deployed service, confirm the result at the destination before retrying a lost reply. The scenario suite tests the decision alone."
       }
     ],
-    "path": "guides/controls.md"
+    "path": "docs/guides/controls.md"
   }
 ];
